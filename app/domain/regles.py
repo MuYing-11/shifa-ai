@@ -1,10 +1,17 @@
 from datetime import datetime, timedelta
 from statistics import mean
 
-FACTEUR = {"g/L": 100.0, "mg/dL": 1.0, "mmol/L": 18.0}  # conversion vers mg/dL
+MG_DL_PAR_MMOL = 18.0
+FACTEUR = {"g/L": 100.0, "mg/dL": 1.0, "mmol/L": MG_DL_PAR_MMOL}  # facteurs de conversion vers mg/dL
+
+MG_MIN_PLAUSIBLE = 20      # hors de cette plage, la valeur est probablement une erreur de lecture
+MG_MAX_PLAUSIBLE = 600
+
+SEUIL_HYPO_NIVEAU_1 = 70   # classement ADA 2026
+SEUIL_HYPO_NIVEAU_2 = 54
 
 
-def unite_a_utiliser(unite_lue, unite_profil):
+def unite_a_utiliser(unite_lue: str | None, unite_profil: str | None) -> tuple[str | None, bool]:
     """Retourne (unité retenue, besoin_de_confirmation)."""
     if unite_lue and unite_profil and unite_lue != unite_profil:
         return unite_lue, True                     # le réglage du lecteur a changé ? on demande
@@ -12,30 +19,30 @@ def unite_a_utiliser(unite_lue, unite_profil):
     return unite, unite is None                    # aucune unité connue : on demande
 
 
-def vers_mg_dl(valeur, unite, unite_profil):
+def vers_mg_dl(valeur: float | None, unite: str | None, unite_profil: str | None) -> tuple[int | None, bool]:
     """Retourne (valeur en mg/dL ou None, besoin_de_confirmation)."""
     u = unite if unite in FACTEUR else unite_profil  # l'unité lue prime, sinon celle du profil
     if valeur is None or u not in FACTEUR:
         return None, True
     mg = valeur * FACTEUR[u]
-    plausible = 20 <= mg <= 600                      # hors de cette plage : erreur probable
+    plausible = MG_MIN_PLAUSIBLE <= mg <= MG_MAX_PLAUSIBLE
     return round(mg), not plausible
 
 
-def niveau_hypo(mg):
-    """Classement ADA 2026 : niveau 2 sous 54 mg/dL, niveau 1 sous 70 mg/dL."""
-    if mg < 54:
+def niveau_hypo(mg: float) -> int:
+    """Niveau 2 sous 54 mg/dL, niveau 1 sous 70 mg/dL, sinon 0."""
+    if mg < SEUIL_HYPO_NIVEAU_2:
         return 2
-    if mg < 70:
+    if mg < SEUIL_HYPO_NIVEAU_1:
         return 1
     return 0
 
 
-def carnet(mesures, jours=14, maintenant=None):
+def carnet(mesures: list[dict], jours: int, maintenant: datetime) -> dict:
     """Tableau jours x moments, comme le carnet papier : {'25/11': {'a_jeun': 1.32, ...}}.
     Si plusieurs mesures au même moment le même jour, la dernière est gardée."""
-    debut = (maintenant or datetime.now()) - timedelta(days=jours)
-    grille = {}
+    debut = maintenant - timedelta(days=jours)
+    grille: dict = {}
     for x in sorted(mesures, key=lambda x: x["date"]):
         if x["date"] >= debut:
             jour = x["date"].strftime("%d/%m")
@@ -43,12 +50,12 @@ def carnet(mesures, jours=14, maintenant=None):
     return grille
 
 
-def faits_periode(mesures, jours=14, maintenant=None):
+def faits_periode(mesures: list[dict], jours: int, maintenant: datetime) -> dict:
     """mesures : liste de dicts {id: 'm12', date: datetime, mg: int, moment: str, contexte: list}.
     Calcule des faits vérifiables, avec les identifiants des mesures sources."""
-    debut = (maintenant or datetime.now()) - timedelta(days=jours)
+    debut = maintenant - timedelta(days=jours)
     m = [x for x in mesures if x["date"] >= debut]
-    faits = {"periode_jours": jours, "nb_mesures": len(m), "par_moment": {}}
+    faits: dict = {"periode_jours": jours, "nb_mesures": len(m), "par_moment": {}}
     for moment in sorted({x["moment"] for x in m}):
         sel = [x for x in m if x["moment"] == moment]
         vals = [x["mg"] for x in sel]
