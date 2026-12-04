@@ -8,7 +8,7 @@ TEL = datetime(2026, 12, 1, 8, 0)
 def test_horodatage():
     assert choisir_horodatage(None, TEL)[1:3] == ("telephone", False)
     assert choisir_horodatage(TEL - timedelta(minutes=10), TEL)[1:3] == ("lecteur", False)
-    dt, src, conf, prop = choisir_horodatage(TEL - timedelta(hours=5), TEL)
+    _, src, conf, prop = choisir_horodatage(TEL - timedelta(hours=5), TEL)
     assert (src, conf, len(prop)) == ("telephone", True, 2)             # écart : le patient tranche
     assert choisir_horodatage(TEL + timedelta(days=30), TEL)[1:3] == ("telephone", False)   # horloge dans le futur
 

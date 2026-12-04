@@ -6,7 +6,7 @@ from tests.helpers import CONTROLE, cycle_complet, mesure, plan_demo
 
 
 def test_encouragements_fixes_sans_reproche():
-    for code, msg in MESSAGES.items():
+    for msg in MESSAGES.values():
         assert msg["fr"] and msg["tn"]
         assert not any(mot in msg["fr"].lower() for mot in ("oublié", "pas fait", "manqué", "dommage", "devriez"))
 

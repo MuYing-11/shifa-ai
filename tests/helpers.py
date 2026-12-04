@@ -24,9 +24,12 @@ def patient_hedi():
 
 
 def plan_demo(**kw):
-    base_kw = dict(prises=[Prise("insuline_soir", "Insuline lente", ["21:00"], "comme écrit sur l'ordonnance"),
-                           Prise("comprime_matin", "Metformine", ["08:00"])],
-                   controles=[PRECEDENT, CONTROLE], depuis=date(2026, 9, 1))
+    base_kw = {
+        "prises": [Prise("insuline_soir", "Insuline lente", ["21:00"], "comme écrit sur l'ordonnance"),
+                   Prise("comprime_matin", "Metformine", ["08:00"])],
+        "controles": [PRECEDENT, CONTROLE],
+        "depuis": date(2026, 9, 1),
+    }
     base_kw.update(kw)
     return Plan(**base_kw)
 

@@ -151,7 +151,7 @@ def lire_carnet(mesures: list[dict], profil: Profil, *, maintenant: datetime, jo
                                f"{len(hautes)} valeurs entre 2,50 et 3,00 g/L.", [m["id"] for m in hautes]))
 
     # ÉTAPE 4 — Les valeurs « de base » (réveil / avant repas) contre l'objectif
-    cmin, cmax = profil.cible_a_jeun
+    _, cmax = profil.cible_a_jeun
     for moment, code in (("a_jeun", "a_jeun_haut"), ("avant_repas", "avant_repas_haut")):
         sel = [m for m in fen if m["moment"] == moment]
         if len(sel) >= 4 and not profil.grossesse:

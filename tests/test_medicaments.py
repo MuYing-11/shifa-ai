@@ -3,7 +3,7 @@ from app.domain.profil import Profil
 
 
 def test_glinide_est_a_risque_d_hypo():
-    t, reconnus, inconnus = profil_depuis_noms(["Novonorm 1 mg", "Daonil 5mg", "Glucophage 1000", "Lantus", "Zzzxyl"])
+    t, _, inconnus = profil_depuis_noms(["Novonorm 1 mg", "Daonil 5mg", "Glucophage 1000", "Lantus", "Zzzxyl"])
     assert t == {"sulfamides", "autres_comprimes", "insuline"} and inconnus == ["Zzzxyl"]
     assert Profil(traitements={"sulfamides"}).risque_hypo
     assert profil_depuis_noms(["Glucovance"])[0] == {"sulfamides", "autres_comprimes"}       # metformine + sulfamide
