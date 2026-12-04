@@ -31,7 +31,7 @@ def _g(mg):
     return round(mg / 100, 2)
 
 
-def grille_cycle(plan: Plan, mesures, controle: date):
+def grille_cycle(plan: Plan, mesures: list[dict], controle: date | None) -> dict:
     """Le tableau que le médecin dessinait à la main, rempli. Si deux mesures tombent dans la même case, la dernière
     est affichée et l'autre reste visible dans le carnet complet."""
     jours = jours_du_cycle(plan, controle)
@@ -49,7 +49,7 @@ def grille_cycle(plan: Plan, mesures, controle: date):
             "jours": lignes, "remplies": remplies, "attendues": len(jours) * len(COLONNES)}
 
 
-def _par_colonne(plan, mesures, controle):
+def _par_colonne(plan: Plan, mesures: list[dict], controle: date) -> dict[str, list[dict]]:
     jours = set(jours_du_cycle(plan, controle))
     out = {}
     for m in mesures:
@@ -59,7 +59,7 @@ def _par_colonne(plan, mesures, controle):
     return out
 
 
-def evolution(plan: Plan, mesures, aujourdhui: date):
+def evolution(plan: Plan, mesures: list[dict], aujourdhui: date) -> dict:
     """Moyenne par moment : cycle avant le contrôle à venir (ou du jour) contre cycle avant le contrôle précédent."""
     actuel = plan.prochain_controle(aujourdhui)
     precedent = plan.controle_precedent(actuel) if actuel else None
@@ -77,7 +77,7 @@ def evolution(plan: Plan, mesures, aujourdhui: date):
             "texte": "" if lignes else "Aucun moment mesuré lors des deux cycles : pas de comparaison."}
 
 
-def malaises_entre_controles(plan: Plan, mesures, aujourdhui: date):
+def malaises_entre_controles(plan: Plan, mesures: list[dict], aujourdhui: date) -> list[dict]:
     """Mesures depuis le contrôle précédent qui signalent un événement : valeur basse, signes, maladie, aide d'un tiers."""
     actuel = plan.prochain_controle(aujourdhui) or aujourdhui
     debut = plan.controle_precedent(actuel) or (actuel - timedelta(days=90))
@@ -100,7 +100,7 @@ def malaises_entre_controles(plan: Plan, mesures, aujourdhui: date):
     return out
 
 
-def observance(plan: Plan, prises_faites: dict, aujourdhui: date, maintenant: datetime = None):
+def observance(plan: Plan, prises_faites: dict[str, str], aujourdhui: date, maintenant: datetime | None = None) -> list[dict]:
     """Prises DÉCLARÉES depuis le contrôle précédent (ou depuis la saisie du plan). « Déclaré pris » n'est pas une preuve."""
     maintenant = maintenant or datetime.combine(aujourdhui, datetime.max.time())
     actuel = plan.prochain_controle(aujourdhui) or aujourdhui
@@ -128,7 +128,7 @@ def observance(plan: Plan, prises_faites: dict, aujourdhui: date, maintenant: da
     return out
 
 
-def reponses_lisibles(reponses: dict):
+def reponses_lisibles(reponses: dict[str, str]) -> list[dict]:
     """Réponses du patient, « oui » d'abord, avec le libellé médecin."""
     libelle = {c: lib for c, _, lib in QUESTIONS}
     ordre = {"oui": 0, "ne_sait_pas": 1, "non": 2}

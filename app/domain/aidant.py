@@ -3,24 +3,24 @@ Le code n'est montré qu'une fois ; seule son empreinte (SHA-256) est gardée ; 
 L'aidant n'est prévenu que lorsque c'est utile. Textes fixes, aucun conseil de dose."""
 import hashlib
 import secrets
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 
 from app.domain.messages_fixes import texte_hypo_aidant
 from app.domain.plan import LIBELLES, Plan, cle_prise, colonne_de, heures_cycle, jours_du_cycle
 from app.domain.regles import niveau_hypo
 
 
-def nouveau_code():
+def nouveau_code() -> str:
     """Code à 10 caractères, lisible (sans 0/O ni 1/l), tiré au hasard de façon sûre."""
     alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
     return "".join(secrets.choice(alphabet) for _ in range(10))
 
 
-def empreinte(code: str):
+def empreinte(code: str) -> str:
     return hashlib.sha256(code.strip().upper().encode()).hexdigest()
 
 
-def alertes_aidant(plan: Plan, prenom: str, mesures, prises_faites: dict, maintenant: datetime):
+def alertes_aidant(plan: Plan, prenom: str, mesures: list[dict], prises_faites: dict[str, str], maintenant: datetime) -> list[dict]:
     """Alertes pour l'aidant, de la plus urgente à la moins urgente."""
     jour = maintenant.date()
     out = []
