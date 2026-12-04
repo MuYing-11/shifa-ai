@@ -46,9 +46,9 @@ class Prise:
 
 @dataclass
 class Plan:
-    prises: list = field(default_factory=list)
-    controles: list = field(default_factory=list)    # dates de contrôle, passées et à venir
-    depuis: date = None                               # date de saisie du plan (pas de rappel avant)
+    prises: list[Prise] = field(default_factory=list)
+    controles: list[date] = field(default_factory=list)    # dates de contrôle, passées et à venir
+    depuis: date | None = None                             # date de saisie du plan (pas de rappel avant)
     reveil: str = "07:00"
     dejeuner: str = "13:00"
     diner: str = "20:00"
@@ -57,10 +57,10 @@ class Plan:
     ramadan: str = "non_discute"
     delai_aidant_min: int = 60
 
-    def prochain_controle(self, jour):
+    def prochain_controle(self, jour: date) -> date | None:
         return min((d for d in self.controles if d >= jour), default=None)
 
-    def controle_precedent(self, jour):
+    def controle_precedent(self, jour: date) -> date | None:
         return max((d for d in self.controles if d < jour), default=None)
 
     def en_dict(self):
@@ -79,7 +79,7 @@ class Plan:
         return Plan(**d)
 
 
-def verifier(plan: Plan):
+def verifier(plan: Plan) -> list[str]:
     """Refuse un plan mal formé. Ne juge JAMAIS le contenu médical (médicament, consigne)."""
     erreurs = []
     codes = [p.code for p in plan.prises]
@@ -121,7 +121,7 @@ def heures_cycle(plan: Plan):
         "apres_diner": _texte_hm(_hm(plan.diner) + APRES_REPAS_MIN)}
 
 
-def jours_du_cycle(plan: Plan, controle):
+def jours_du_cycle(plan: Plan, controle: date | None) -> list[date]:
     if controle is None:
         return []
     return [controle - timedelta(days=k) for k in range(plan.jours_cycle, 0, -1)]
@@ -132,7 +132,7 @@ def repas_probable(dt: datetime):
     return "petit_dejeuner" if dt.hour < 11 else ("dejeuner" if dt.hour < 17 else "diner")
 
 
-def colonne_de(mesure):
+def colonne_de(mesure: dict) -> str | None:
     """Colonne du tableau de contrôle pour une mesure, ou None (nuit, coucher, avant petit-déjeuner...)."""
     if mesure["moment"] == "a_jeun":
         return "a_jeun"
