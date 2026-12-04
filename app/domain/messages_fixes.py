@@ -1,4 +1,5 @@
 from collections.abc import Collection
+
 from app.domain.regles import SEUIL_HAUTE_MG, SEUIL_TRES_HAUTE_MG, niveau_hypo
 
 # messages_fixes.py : textes FIXES, écrits à l'avance et relus par un humain. Jamais générés par l'IA.

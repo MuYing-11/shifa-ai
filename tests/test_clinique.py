@@ -2,6 +2,7 @@ from app.domain.clinique import lire_carnet
 from app.domain.profil import OBJECTIFS, Profil
 from tests.helpers import NOW, mk, patient_hedi
 
+
 def codes(mesures, profil, **kw):
     return {o.code: o for o in lire_carnet(mesures, profil, maintenant=NOW, **kw)}
 

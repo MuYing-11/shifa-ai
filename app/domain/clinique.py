@@ -5,8 +5,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from statistics import mean, median, pstdev
 
-from app.domain.profil import Profil
 from app.domain.formats import g_l as g
+from app.domain.profil import Profil
 from app.domain.regles import SEUIL_COMA_MG, SEUIL_HAUTE_MG, SEUIL_TRES_HAUTE_MG, niveau_hypo
 
 ORDRE = {"important": 0, "a_discuter": 1, "info": 2}

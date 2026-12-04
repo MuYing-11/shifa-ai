@@ -4,9 +4,9 @@ contrôle. Uniquement des calculs vérifiables, chacun avec les identifiants des
 from datetime import date, datetime, timedelta
 from statistics import mean
 
+from app.domain.formats import mg_vers_g_l as _g
 from app.domain.plan import COLONNES, LIBELLES, Plan, cle_prise, colonne_de, jours_du_cycle
 from app.domain.regles import niveau_hypo
-from app.domain.formats import mg_vers_g_l as _g
 
 # Questions fixes posées au patient la veille du contrôle (réponses : oui / non / ne_sait_pas).
 # (code, question au patient, libellé pour le médecin). À faire relire par le référent médical.

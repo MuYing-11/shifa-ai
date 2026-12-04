@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from typing import Literal, Optional
+from typing import Literal
 
 # Traitements saisis PAR LE PATIENT (boutons, ou noms de médicaments reconnus par medicaments.py).
 # L'app ne les interprète pas pour décider : elle les affiche au médecin et s'en sert pour ordonner les observations.
@@ -39,10 +39,10 @@ class Profil:
     cible_a_jeun: tuple[int, int] = _STANDARD["cible"]      # mg/dL : avant les repas / à jeun
     cible_apres_repas_max: int = _STANDARD["apres"]         # mg/dL : pic après repas
     objectif: Objectif = "standard"
-    type_diabete: Optional[TypeDiabete] = None
+    type_diabete: TypeDiabete | None = None
     grossesse: bool = False                # hors périmètre : objectifs plus stricts, suivi spécialisé
     # Personnalisation (v7) : Shifa AI sert tous les adultes ; l'affichage et les suggestions s'adaptent.
-    annee_naissance: Optional[int] = None
+    annee_naissance: int | None = None
     vit_seul: bool = False
     affichage: str = "auto"                # « auto » (grand affichage à partir de 65 ans), « grand » ou « standard »
 

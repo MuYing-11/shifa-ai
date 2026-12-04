@@ -1,8 +1,18 @@
 import json
 from datetime import date, datetime, timedelta
 
-from app.domain.plan import (Plan, Prise, cle_prise, colonne_de, heures_cycle, jours_du_cycle, lire_cle_prise,
-                             rappels_du_jour, repas_probable, verifier)
+from app.domain.plan import (
+    Plan,
+    Prise,
+    cle_prise,
+    colonne_de,
+    heures_cycle,
+    jours_du_cycle,
+    lire_cle_prise,
+    rappels_du_jour,
+    repas_probable,
+    verifier,
+)
 from tests.helpers import CONTROLE, PRECEDENT, mesure, plan_demo
 
 

@@ -6,9 +6,10 @@ import unicodedata
 from collections.abc import Callable
 from datetime import datetime, timedelta
 from statistics import mean
-from typing import Literal, Optional
+from typing import Literal
 
 from pydantic import BaseModel, Field
+
 from app.domain.formats import g_l as _g
 from app.domain.regles import niveau_hypo
 
@@ -26,9 +27,9 @@ class Question(BaseModel):
                        "lister", "comparer_semaines", "hors_perimetre"] = Field(
         description="Ce que la personne veut calculer. 'hors_perimetre' pour toute question qui demande un avis, "
                     "une cause, une dose, un diagnostic, une prédiction ou un conseil.")
-    moment: Optional[Moment] = Field(None, description="Moment de la journée visé, seulement s'il est cité.")
+    moment: Moment | None = Field(None, description="Moment de la journée visé, seulement s'il est cité.")
     jours: int = Field(14, ge=1, le=90, description="Nombre de jours en arrière ; 14 si non précisé.")
-    contexte: Optional[Literal["repas_saute", "activite", "malade", "jeune"]] = Field(
+    contexte: Literal["repas_saute", "activite", "malade", "jeune"] | None = Field(
         None, description="Contexte noté, seulement s'il est cité.")
 
 

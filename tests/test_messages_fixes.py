@@ -7,7 +7,7 @@ def test_messages_fixes_contenu():
     assert "15 à 20 g" in MESSAGES["hypo"]["texte"] and "15 minutes" in MESSAGES["hypo"]["texte"]
     for nom, m in MESSAGES.items():
         assert m["motif"] and m["valide_par"], nom                    # chaque texte a un motif et un relecteur à remplir
-        assert not re.search(r"augmentez|diminuez|injectez|\bunités? d'insuline|\bUI\b", m["texte"], re.I), nom   # jamais de dose
+        assert not re.search(r"augmentez|diminuez|injectez|\bunités? d'insuline|\bUI\b", m["texte"], re.IGNORECASE), nom   # jamais de dose
     assert "glucagon" not in " ".join(m["texte"].lower() for m in MESSAGES.values())
 
 

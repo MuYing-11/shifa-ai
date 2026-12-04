@@ -1,7 +1,16 @@
 from datetime import date, datetime
 
-from app.domain.controle import (CODES_QUESTIONS, QUESTIONS, REPONSES, TEXTE_QUESTIONNAIRE, evolution, grille_cycle,
-                                 malaises_entre_controles, observance, reponses_lisibles)
+from app.domain.controle import (
+    CODES_QUESTIONS,
+    QUESTIONS,
+    REPONSES,
+    TEXTE_QUESTIONNAIRE,
+    evolution,
+    grille_cycle,
+    malaises_entre_controles,
+    observance,
+    reponses_lisibles,
+)
 from app.domain.plan import COLONNES, Prise, cle_prise
 from tests.helpers import CONTROLE, PRECEDENT, cycle_complet, mesure, plan_demo
 
