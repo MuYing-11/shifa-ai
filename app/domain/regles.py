@@ -10,6 +10,9 @@ MG_MAX_PLAUSIBLE = 600
 SEUIL_HYPO_NIVEAU_1 = 70   # classement ADA 2026
 SEUIL_HYPO_NIVEAU_2 = 54
 
+SEUIL_COMA_MG = 30         # sous 0,30 g/L : zone où le risque de coma est décrit
+SEUIL_HAUTE_MG = 250       # 2,50 g/L : sous insuline, recherche de cétonurie
+SEUIL_TRES_HAUTE_MG = 300  # 3,00 g/L
 
 def unite_a_utiliser(unite_lue: str | None, unite_profil: str | None) -> tuple[str | None, bool]:
     """Retourne (unité retenue, besoin_de_confirmation)."""

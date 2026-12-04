@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from statistics import mean, median, pstdev
 
 from app.domain.profil import Profil
-from app.domain.regles import niveau_hypo
+from app.domain.regles import SEUIL_COMA_MG, SEUIL_HAUTE_MG, SEUIL_TRES_HAUTE_MG, niveau_hypo
 
 ORDRE = {"important": 0, "a_discuter": 1, "info": 2}
 LIBELLE_MOMENT = {"a_jeun": "à jeun", "avant_repas": "avant un repas", "apres_repas": "après un repas",
@@ -87,7 +87,7 @@ def lire_carnet(mesures: list[dict], profil: Profil, *, maintenant: datetime, jo
     hypos = [m for m in fen if niveau_hypo(m["mg"]) > 0]
     if hypos:
         tres_basses = [m for m in hypos if niveau_hypo(m["mg"]) == 2]
-        extremes = [m for m in hypos if m["mg"] < 30]
+        extremes = [m for m in hypos if m["mg"] < SEUIL_COMA_MG]
         nocturnes = [m for m in hypos if est_nocturne(m)]
         # Important : valeur très basse, hypos répétées, hypo de nuit (le resucrage est impossible sans aide), ou traitement à action prolongée.
         gravite = "important" if (tres_basses or len(hypos) >= 2 or nocturnes or profil.action_prolongee) else "a_discuter"
@@ -144,8 +144,8 @@ def lire_carnet(mesures: list[dict], profil: Profil, *, maintenant: datetime, jo
                                [m["id"] for m in coucher_bas]))
 
     # ÉTAPE 3 — Les valeurs très hautes
-    tres_hautes = [m for m in fen if m["mg"] >= 300]
-    hautes = [m for m in fen if 250 <= m["mg"] < 300]
+    tres_hautes = [m for m in fen if m["mg"] >= SEUIL_TRES_HAUTE_MG]
+    hautes = [m for m in fen if SEUIL_HAUTE_MG <= m["mg"] < SEUIL_TRES_HAUTE_MG]
     if tres_hautes:
         obs.append(Observation("tres_hautes", "important",
                                f"{len(tres_hautes)} valeur(s) à 3,00 g/L ou plus (maximum {g(max(m['mg'] for m in tres_hautes))} g/L).",

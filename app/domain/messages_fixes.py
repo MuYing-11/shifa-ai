@@ -1,12 +1,11 @@
-from app.domain.regles import niveau_hypo
 from collections.abc import Collection
+from app.domain.regles import SEUIL_HAUTE_MG, SEUIL_TRES_HAUTE_MG, niveau_hypo
 
 # messages_fixes.py : textes FIXES, écrits à l'avance et relus par un humain. Jamais générés par l'IA.
 # Avant la démo : faire relire par le référent santé (pharmacien ou médecin), remplir "valide_par", et confirmer
 # le numéro d'urgence. Chaque texte indique son motif ; aucun ne donne de dose ni ne modifie un traitement.
 SAMU = "appelez un proche ou le SAMU (190)"   # numéro à confirmer avec le référent santé
-SEUIL_TRES_HAUTE_MG = 300          # 3,00 g/L
-SEUIL_CETOSE_INSULINE_MG = 250     # 2,50 g/L
+
 
 # Resucrage : 15 à 20 g de sucre, contrôle 15 min après, puis sucre lent (règle usuelle, à faire valider par le référent santé).
 RESUCRAGE = ("Resucrez-vous tout de suite avec 15 à 20 g de sucre : 3 à 4 morceaux de sucre, ou un verre de jus ou de "
@@ -108,7 +107,7 @@ def alertes_pour(mg: float, contexte: Collection[str], traitements: Collection[s
         out.append(MESSAGES["hypo_aide"]["texte"])
     if mg >= SEUIL_TRES_HAUTE_MG:
         out.append(MESSAGES["tres_haute"]["texte"])
-    elif mg >= SEUIL_CETOSE_INSULINE_MG and "insuline" in traitements:
+    elif mg >= SEUIL_HAUTE_MG and "insuline" in traitements:
         out.append(MESSAGES["haute_insuline"]["texte"])
     if "malade" in contexte:
         out.append(MESSAGES["malade"]["texte"])
