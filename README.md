@@ -1,4 +1,4 @@
-# Sabil Al Shifa : Shifa AI (v2)
+# Sabil Al Shifa : Shifa AI
 
 Le carnet du diabète qui rappelle, écoute et prépare le contrôle. Pour le patient, son proche et son médecin,
 en français et en tunisien. HackNHeal 2026, track 2 (diabète), axes A et B.

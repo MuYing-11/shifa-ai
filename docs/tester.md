@@ -11,7 +11,7 @@ Toutes les données sont fictives. Ne saisissez jamais de vraie donnée de sant�
 Il faut Python 3.11 ou plus récent, et Git.
 
 ```bash
-cd Sabil-Al-Shifa-v2
+cd shifa-ai
 python -m venv .venv
 ```
 

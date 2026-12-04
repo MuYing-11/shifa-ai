@@ -1,4 +1,4 @@
-# Architecture de Shifa AI (v2)
+# Architecture de Shifa AI
 
 ## Principe
 
@@ -97,7 +97,7 @@ Un abonnement expiré est supprimé ; un proche dont le code est retiré ne reç
 Toutes les fonctions de la v1 sont reprises (mêmes adresses d'API, sauf `/lire-photo/{pid}` et `/mesures/{pid}`
 qui prennent maintenant le patient dans le chemin). Ce qui change :
 
-| v1 | v2 |
+| Avant (v1) | Maintenant |
 | --- | --- |
 | une seule connexion SQLite partagée et un verrou global | une connexion par requête, transaction validée avant la réponse |
 | contrôle d'accès par une liste de chemins dans un middleware | une dépendance explicite sur chaque route |

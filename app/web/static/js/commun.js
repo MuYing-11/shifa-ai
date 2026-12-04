@@ -38,9 +38,9 @@ function anneau(items, grand, petit, bas){
   s.setAttribute('aria-label', grand+' '+petit+'. '+(bas||''));
   const n=items.length, ecart=(n>1? Math.min(16, 360/n*0.45):0);
   const pt=(deg)=>{const a=(deg-90)*Math.PI/180; return [c+r*Math.cos(a), c+r*Math.sin(a)];};
-  if(!n) s.append(sv('circle',{cx:c,cy:c,r:r,fill:'none',stroke:'var(--ciel)','stroke-width':w}));
+  if(!n) s.append(sv('circle',{cx:c,cy:c,r:r,fill:'none',stroke:'var(--vert-doux)','stroke-width':w}));
   items.forEach((it,i)=>{
-    const coul = it.fait ? 'var(--bleu)' : (it.en_retard ? 'var(--ambre-vif)' : 'var(--ciel)');
+    const coul = it.fait ? 'var(--vert-vif)' : (it.en_retard ? 'var(--ambre-vif)' : 'var(--vert-doux)');
     if(n===1){ s.append(sv('circle',{cx:c,cy:c,r:r,fill:'none',stroke:coul,'stroke-width':w})); return; }
     const a0=i*360/n+ecart/2, a1=(i+1)*360/n-ecart/2, [x0,y0]=pt(a0), [x1,y1]=pt(a1);
     s.append(sv('path',{d:`M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`,

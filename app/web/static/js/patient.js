@@ -40,7 +40,7 @@ async function vueJour(){
   if(d.controle===d.jour) bas='Jour du contrôle';
   centre.append(anneau(items, items.length? String(faits):'0', items.length? 'sur '+items.length+(estAuj?' aujourd\'hui':' ce jour-là') : 'rien de prévu', bas));
   const leg=el('div','legende');
-  for(const [c,t] of [['var(--bleu)','fait'],['var(--ambre-vif)','en retard'],['var(--ciel)','à venir']]){const s=el('span'); const i=el('i'); i.style.background=c; s.append(i, t); leg.append(s);}
+  for(const [c,t] of [['var(--vert-vif)','fait'],['var(--ambre-vif)','en retard'],['var(--vert-doux)','à venir']]){const s=el('span'); const i=el('i'); i.style.background=c; s.append(i, t); leg.append(s);}
   centre.append(leg);
   const mal=bouton('', 'mal', ()=>mesurer('autre', null, ['tremblements_sueurs']));
   mal.append(icone('coeur'), el('span','','Je ne me sens pas bien'));

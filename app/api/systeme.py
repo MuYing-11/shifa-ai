@@ -34,5 +34,5 @@ def manifeste(qui: str) -> JSONResponse:
     else:
         raise Introuvable("Inconnu")
     return JSONResponse({"name": nom, "short_name": "Shifa AI", "start_url": debut, "scope": "/", "display": "standalone",
-                         "background_color": "#F5F8FC", "theme_color": "#DCEAF8", "lang": "fr", "icons": ICONES},
+                         "background_color": "#F7FBF3", "theme_color": "#E3F3D6", "lang": "fr", "icons": ICONES},
                         media_type="application/manifest+json")
