@@ -78,9 +78,9 @@ def repondre(q: Question, mesures: list[dict], *, maintenant: datetime, cible_ma
             (f", jours « {q.contexte.replace('_', ' ')} »" if q.contexte else "")
 
     if q.intention == "comparer_semaines":
-        r = [m for m in _sel(q.model_copy(update={"jours": 7}), mesures, maintenant)]
-        a = [m for m in mesures if maintenant - timedelta(days=14) <= m["date"] <= maintenant - timedelta(days=7)
-             and (not q.moment or m["moment"] == q.moment)]
+        une_semaine = q.model_copy(update={"jours": 7})
+        r = _sel(une_semaine, mesures, maintenant)
+        a = _sel(une_semaine, mesures, maintenant - timedelta(days=7))
         if not r or not a:
             return "Pas assez de mesures pour comparer les deux semaines.", []
         return (f"Semaine récente : moyenne {_g(mean(m['mg'] for m in r))} g/L ({len(r)} mesures). "

@@ -77,3 +77,10 @@ def test_comprendre_accepte_un_dict_du_modele():
     q = comprendre("Minimum de la nuit ?", lambda t: {"intention": "minimum", "moment": "nuit"})
     assert (q.intention, q.moment, q.jours) == ("minimum", "nuit", 14)
     assert comprendre("Moyenne ?", lambda t: {"intention": "nimporte"}).intention == "hors_perimetre"   # sortie invalide = sûr
+
+def test_comparer_semaines_applique_le_meme_filtre_aux_deux_semaines():
+    m = [mk(1, 1, 7, 100, "a_jeun", contexte={"jeune"}),
+         mk(2, 9, 7, 140, "a_jeun", contexte={"jeune"}), mk(3, 9, 8, 300, "a_jeun")]   # m3 : pas de contexte « jeûne »
+    txt, ids = repondre(Question(intention="comparer_semaines", contexte="jeune"), m, maintenant=NOW)
+    assert txt == "Semaine récente : moyenne 1,00 g/L (1 mesures). Semaine précédente : 1,40 g/L (1 mesures)."
+    assert ids == ["m1", "m2"]
