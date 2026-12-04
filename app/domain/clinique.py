@@ -51,10 +51,10 @@ def est_nocturne(m):
     return m["moment"] == "nuit" or 0 <= m["date"].hour < 5
 
 
-def lire_carnet(mesures, profil: Profil, jours=14, maintenant=None, rythme=None):
+def lire_carnet(mesures: list[dict], profil: Profil, *, maintenant: datetime, jours: int = 14,
+                rythme: str | None = None) -> list[Observation]:
     """rythme = « cycle_controle » quand le médecin demande des mesures seulement avant les contrôles : on ne signale
     alors ni un carnet « peu rempli » ni un nombre de mesures par jour trop faible (ce serait faux pour ce patient)."""
-    maintenant = maintenant or datetime.now()
     fen = [m for m in mesures if maintenant - timedelta(days=jours) <= m["date"] <= maintenant]
     obs = []
     if not fen:
