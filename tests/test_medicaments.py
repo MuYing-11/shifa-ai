@@ -18,3 +18,8 @@ def test_un_nom_proche_n_est_jamais_devine():
 def test_table_coherente():
     assert set(NOMS) == set(CLASSES)                                  # chaque classe de NOMS est décrite dans CLASSES
     assert sum(len(v) for v in NOMS.values()) == len(INDEX)           # aucun nom n'apparaît dans deux classes
+
+def test_dose_collee_ou_avant_le_nom():
+    assert classer("2 Glucor") == "acarbose"
+    assert classer("Daonil5mg") == "sulfamide"
+    assert classer("Lantus 100 UI/ml") == "insuline"

@@ -4,6 +4,7 @@ Pourquoi : un patient ne connaît pas la « classe » de son comprimé, mais il 
 À faire relire par le pharmacien (noms, présentations, nouveautés). Un nom inconnu n'est JAMAIS deviné : on le signale."""
 import re
 import unicodedata
+from collections.abc import Iterable
 
 # classe -> (libellé affiché, traitements du profil déclenchés)
 CLASSES = {
@@ -40,11 +41,11 @@ INDEX = {nom: classe for classe, noms in NOMS.items() for nom in noms}
 
 def _normaliser(texte: str) -> list[str]:
     t = unicodedata.normalize("NFKD", texte).encode("ascii", "ignore").decode().lower()
-    t = re.sub(r"\d+([.,]\d+)?\s*(mg|ui|u|g|ml|%|mcg)?", " ", t)          # doses : ignorées
+    t = re.sub(r"\d+(?:[.,]\d+)?\s*(?:mg|ui|u|g|ml|mcg|%)?(?![a-z])", " ", t)   # doses : ignorées    
     return [x for x in re.split(r"[^a-z]+", t) if len(x) >= 3]
 
 
-def classer(nom: str):
+def classer(nom: str) -> str | None:
     """Retourne la classe (clé de CLASSES) ou None. Un mot du nom doit correspondre EXACTEMENT à un nom connu."""
     for mot in _normaliser(nom):
         if mot in INDEX:
@@ -52,7 +53,7 @@ def classer(nom: str):
     return None
 
 
-def profil_depuis_noms(noms):
+def profil_depuis_noms(noms: Iterable[str]) -> tuple[set[str], list[tuple[str, str]], list[str]]:
     """-> (traitements du profil, reconnus [(nom, libellé)], inconnus [nom]). À faire confirmer par le patient."""
     traitements, reconnus, inconnus = set(), [], []
     for nom in noms:
