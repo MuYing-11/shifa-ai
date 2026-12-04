@@ -9,7 +9,7 @@ from statistics import mean
 from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
-
+from app.domain.formats import g_l as _g
 from app.domain.regles import niveau_hypo
 
 Moment = Literal["a_jeun", "avant_repas", "apres_repas", "coucher", "nuit"]
@@ -64,10 +64,6 @@ def _sel(q, mesures, maintenant):
     if q.contexte:
         sel = [m for m in sel if q.contexte in set(m.get("contexte", ()))]
     return sel
-
-
-def _g(mg):
-    return f"{mg / 100:.2f}".replace(".", ",")
 
 
 def repondre(q: Question, mesures: list[dict], *, maintenant: datetime, cible_max: int = 130) -> tuple[str, list[str]]:
