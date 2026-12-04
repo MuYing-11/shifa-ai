@@ -1,8 +1,12 @@
 from app.domain.regles import niveau_hypo
+from collections.abc import Collection
+
 # messages_fixes.py : textes FIXES, écrits à l'avance et relus par un humain. Jamais générés par l'IA.
 # Avant la démo : faire relire par le référent santé (pharmacien ou médecin), remplir "valide_par", et confirmer
 # le numéro d'urgence. Chaque texte indique son motif ; aucun ne donne de dose ni ne modifie un traitement.
 SAMU = "appelez un proche ou le SAMU (190)"   # numéro à confirmer avec le référent santé
+SEUIL_TRES_HAUTE_MG = 300          # 3,00 g/L
+SEUIL_CETOSE_INSULINE_MG = 250     # 2,50 g/L
 
 # Resucrage : 15 à 20 g de sucre, contrôle 15 min après, puis sucre lent (règle usuelle, à faire valider par le référent santé).
 RESUCRAGE = ("Resucrez-vous tout de suite avec 15 à 20 g de sucre : 3 à 4 morceaux de sucre, ou un verre de jus ou de "
@@ -86,9 +90,10 @@ MESSAGES = {
 }
 
 
-def alertes_pour(mg, contexte, traitements=()):
+def alertes_pour(mg: float, contexte: Collection[str], traitements: Collection[str] = ()) -> list[str]:
     """Retourne la liste des textes fixes à afficher, la sécurité d'abord. mg en mg/dL, contexte = codes,
     traitements = ensemble du profil (« insuline », « sulfamides »...). Aucun texte n'est généré par l'IA."""
+    traitements = set(traitements)
     out = []
     niveau = niveau_hypo(mg)
     if niveau == 2:
@@ -97,20 +102,19 @@ def alertes_pour(mg, contexte, traitements=()):
         out.append(MESSAGES["hypo"]["texte"])
     elif "tremblements_sueurs" in contexte:
         out.append(MESSAGES["symptomes"]["texte"])
-    if niveau > 0 and "sulfamides" in set(traitements):
+    if niveau > 0 and "sulfamides" in traitements:
         out.append(MESSAGES["hypo_action_prolongee"]["texte"])
     if niveau > 0 and "aide_tierce" in contexte:
         out.append(MESSAGES["hypo_aide"]["texte"])
-    if mg >= 300:
+    if mg >= SEUIL_TRES_HAUTE_MG:
         out.append(MESSAGES["tres_haute"]["texte"])
-    elif mg >= 250 and "insuline" in set(traitements):
+    elif mg >= SEUIL_CETOSE_INSULINE_MG and "insuline" in traitements:
         out.append(MESSAGES["haute_insuline"]["texte"])
     if "malade" in contexte:
         out.append(MESSAGES["malade"]["texte"])
     if "question_medecin" in contexte:
         out.append(MESSAGES["traitement"]["texte"])
     return out
-
 
 def alertes_lecteur(hors_plage):
     """Valeur « LO » ou « HI » lue sur l'écran : message fixe immédiat, avant toute autre étape."""
