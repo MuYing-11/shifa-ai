@@ -9,11 +9,11 @@ from app.domain.messages_fixes import texte_hypo_aidant
 from app.domain.plan import LIBELLES, Plan, cle_prise, colonne_de, heures_cycle, jours_du_cycle
 from app.domain.regles import niveau_hypo
 
+ALPHABET_CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"    # sans 0/O ni 1/I/l, pour qu'on puisse le lire et le recopier
+LONGUEUR_CODE = 10
 
 def nouveau_code() -> str:
-    """Code à 10 caractères, lisible (sans 0/O ni 1/l), tiré au hasard de façon sûre."""
-    alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
-    return "".join(secrets.choice(alphabet) for _ in range(10))
+    return "".join(secrets.choice(ALPHABET_CODE) for _ in range(LONGUEUR_CODE))
 
 
 def empreinte(code: str) -> str:

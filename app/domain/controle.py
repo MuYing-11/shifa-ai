@@ -24,6 +24,8 @@ QUESTIONS = (
 )
 CODES_QUESTIONS = tuple(q[0] for q in QUESTIONS)
 REPONSES = ("oui", "non", "ne_sait_pas")
+FENETRE_PAR_DEFAUT_JOURS = 90          # sans contrôle précédent, on regarde 90 jours en arrière
+MAX_NON_CONFIRMEES_AFFICHEES = 5
 TEXTE_QUESTIONNAIRE = ("Ces questions préparent votre contrôle : vos réponses seront montrées à votre médecin. "
                        "Si vous vous sentez mal maintenant, n'attendez pas le contrôle : appelez un proche ou le SAMU (190).")
 
@@ -78,7 +80,7 @@ def evolution(plan: Plan, mesures: list[dict], aujourdhui: date) -> dict:
 def malaises_entre_controles(plan: Plan, mesures: list[dict], aujourdhui: date) -> list[dict]:
     """Mesures depuis le contrôle précédent qui signalent un événement : valeur basse, signes, maladie, aide d'un tiers."""
     actuel = plan.prochain_controle(aujourdhui) or aujourdhui
-    debut = plan.controle_precedent(actuel) or (actuel - timedelta(days=90))
+    debut = plan.controle_precedent(actuel) or (actuel - timedelta(days=FENETRE_PAR_DEFAUT_JOURS))
     out = []
     for m in mesures:
         if not debut <= m["date"].date() <= actuel:
@@ -102,7 +104,7 @@ def observance(plan: Plan, prises_faites: dict[str, str], aujourdhui: date, main
     """Prises DÉCLARÉES depuis le contrôle précédent (ou depuis la saisie du plan). « Déclaré pris » n'est pas une preuve."""
     maintenant = maintenant or datetime.combine(aujourdhui, datetime.max.time())
     actuel = plan.prochain_controle(aujourdhui) or aujourdhui
-    debut = max(d for d in (plan.controle_precedent(actuel), plan.depuis, actuel - timedelta(days=90)) if d)
+    debut = max(d for d in (plan.controle_precedent(actuel), plan.depuis, actuel - timedelta(days=FENETRE_PAR_DEFAUT_JOURS)) if d)
     fin = min(aujourdhui, actuel)
     out = []
     for p in plan.prises:
@@ -121,7 +123,7 @@ def observance(plan: Plan, prises_faites: dict[str, str], aujourdhui: date, main
                     oublis.append(f"{j.strftime('%d/%m')} {h}")
             j += timedelta(days=1)
         out.append({"code": p.code, "medicament": p.medicament, "prevues": prevues, "declarees_prises": pris,
-                    "non_confirmees": non, "dernieres_non_confirmees": oublis[-5:],
+                    "non_confirmees": non, "dernieres_non_confirmees": oublis[-MAX_NON_CONFIRMEES_AFFICHEES:],
                     "depuis": debut.isoformat()})
     return out
 
