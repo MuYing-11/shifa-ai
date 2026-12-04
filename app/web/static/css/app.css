@@ -156,3 +156,10 @@ textarea.champ{min-height:96px;resize:vertical}
 .lien-proche{display:block;width:100%;text-align:center;margin-top:12px;color:var(--vert-fonce);font-weight:700;min-height:44px}
 .grand .grille4{grid-template-columns:1fr 1fr}
 .app-proche{padding-bottom:40px}
+/* Langue arabe : bouton de bascule et lecture de droite à gauche */
+.b-langue{position:fixed;top:10px;inset-inline-end:10px;z-index:9;min-height:40px;padding:4px 14px;border-radius:20px;background:var(--blanc);
+color:var(--vert-fonce);font-weight:700;font-size:16px;box-shadow:0 1px 0 rgba(23,33,26,.06),0 4px 12px rgba(42,125,24,.14)}
+[dir=rtl] .entree,[dir=rtl] .prop{text-align:right}[dir=rtl] .legende i{margin-right:0;margin-left:6px}
+[dir=rtl] .bulle{border-radius:24px 24px 6px 24px}
+[dir=rtl] .code,[dir=rtl] input[type=tel],[dir=rtl] input[type=password],[dir=rtl] input[type=number]{direction:ltr;text-align:right}
+body:has(.onglets) .b-langue{top:64px}
