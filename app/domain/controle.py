@@ -6,6 +6,7 @@ from statistics import mean
 
 from app.domain.plan import COLONNES, LIBELLES, Plan, cle_prise, colonne_de, jours_du_cycle
 from app.domain.regles import niveau_hypo
+from app.domain.formats import mg_vers_g_l as _g
 
 # Questions fixes posées au patient la veille du contrôle (réponses : oui / non / ne_sait_pas).
 # (code, question au patient, libellé pour le médecin). À faire relire par le référent médical.
@@ -26,9 +27,6 @@ REPONSES = ("oui", "non", "ne_sait_pas")
 TEXTE_QUESTIONNAIRE = ("Ces questions préparent votre contrôle : vos réponses seront montrées à votre médecin. "
                        "Si vous vous sentez mal maintenant, n'attendez pas le contrôle : appelez un proche ou le SAMU (190).")
 
-
-def _g(mg):
-    return round(mg / 100, 2)
 
 
 def grille_cycle(plan: Plan, mesures: list[dict], controle: date | None) -> dict:
