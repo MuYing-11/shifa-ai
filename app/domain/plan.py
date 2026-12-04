@@ -4,6 +4,7 @@ des rappels. Le cycle de contrôle reprend la pratique décrite par le référen
 jours qui précèdent le contrôle, cinq mesures par jour (à jeun, avant et 2 h après le déjeuner, avant et 2 h après le
 dîner). Le nombre de jours et les heures des repas sont réglables ; tout est à faire valider par un médecin."""
 import re
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
 from datetime import date, datetime, timedelta
 
@@ -155,11 +156,11 @@ def lire_cle_prise(plan: Plan, cle):
         return None
 
 
-def rappels_du_jour(plan: Plan, jour: date, mesures, prises_faites, suivi_lignes=(), maintenant=None):
+def rappels_du_jour(plan: Plan, jour: date, mesures: list[dict], prises_faites: dict[str, str],
+                    suivi_lignes: Iterable[dict] = (), *, maintenant: datetime) -> list[dict]:
     """Rappels d'un jour, triés par heure. prises_faites : {clé: statut}. Textes fixes, aucun conseil de dose."""
     if plan.depuis and jour < plan.depuis:
         return []
-    maintenant = maintenant or datetime.now()
     out = []
     for p in plan.prises:
         for h in p.heures:
