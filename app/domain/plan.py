@@ -23,6 +23,9 @@ RYTHMES = ("cycle_controle", "quotidien")
 HEURE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 CODE = re.compile(r"^[a-z0-9_]{1,30}$")
 
+AVANT_REPAS_MIN = 30     # mesure « avant le repas » : 30 minutes avant
+APRES_REPAS_MIN = 120    # mesure « après le repas » : 2 heures après le début du repas
+
 TEXTE_PLAN = ("Ces rappels reprennent ce que votre médecin a écrit sur l'ordonnance. Shifa AI ne calcule et ne change "
               "aucune dose. En cas de doute sur votre traitement, demandez à votre médecin ou à votre pharmacien.")
 TEXTE_RAMADAN = {
@@ -112,8 +115,10 @@ def _texte_hm(minutes):
 def heures_cycle(plan: Plan):
     """Heure de rappel de chaque mesure du cycle : avant le repas = 30 min avant ; après = 2 h après le début."""
     return {"a_jeun": plan.reveil,
-            "avant_dejeuner": _texte_hm(_hm(plan.dejeuner) - 30), "apres_dejeuner": _texte_hm(_hm(plan.dejeuner) + 120),
-            "avant_diner": _texte_hm(_hm(plan.diner) - 30), "apres_diner": _texte_hm(_hm(plan.diner) + 120)}
+        "avant_dejeuner": _texte_hm(_hm(plan.dejeuner) - AVANT_REPAS_MIN),
+        "apres_dejeuner": _texte_hm(_hm(plan.dejeuner) + APRES_REPAS_MIN),
+        "avant_diner": _texte_hm(_hm(plan.diner) - AVANT_REPAS_MIN),
+        "apres_diner": _texte_hm(_hm(plan.diner) + APRES_REPAS_MIN)}
 
 
 def jours_du_cycle(plan: Plan, controle):
