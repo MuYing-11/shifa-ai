@@ -3,6 +3,7 @@ L'IA ne voit jamais les mesures et n'écrit jamais la réponse."""
 import logging
 import re
 import unicodedata
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from statistics import mean
 from typing import Literal, Optional
@@ -43,7 +44,7 @@ def normaliser(t):
     return re.sub(r"[^a-z0-9 ]", " ", t).replace("  ", " ")
 
 
-def comprendre(texte, appeler_modele):
+def comprendre(texte: str, appeler_modele: Callable[[str], Question | dict]) -> Question:
     """appeler_modele(texte) -> Question (sortie structurée du modèle). Toute erreur → hors périmètre."""
     if INTERDITS.search(normaliser(texte)):
         return Question(intention="hors_perimetre")
@@ -69,9 +70,8 @@ def _g(mg):
     return f"{mg / 100:.2f}".replace(".", ",")
 
 
-def repondre(q: Question, mesures, cible_max=130, maintenant=None):
+def repondre(q: Question, mesures: list[dict], *, maintenant: datetime, cible_max: int = 130) -> tuple[str, list[str]]:
     """Retourne (texte, ids des mesures sources)."""
-    maintenant = maintenant or datetime.now()
     if q.intention == "hors_perimetre":
         return HORS_PERIMETRE, []
     cadre = f"sur {q.jours} jours" + (f", {LIBELLE[q.moment]}" if q.moment else "") + \
