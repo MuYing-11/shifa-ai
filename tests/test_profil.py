@@ -152,3 +152,11 @@ def test_frequence_type1():
     m = [mk(i, i, 7, 110, "a_jeun") for i in range(1, 10)]
     assert "frequence_type1" in codes(m, Profil(type_diabete="type1"))
     assert "frequence_type1" not in codes(m, Profil(type_diabete="type2"))
+
+def test_personnalisation_complements():
+    assert Profil().personnalisation(2026)["affichage"] == "standard"             # âge inconnu
+    grand = Profil(annee_naissance=1956).personnalisation(2026)
+    assert grand["affichage"] == "grand" and grand["parler_en_premier"] is True
+    assert Profil(annee_naissance=1956, vit_seul=True).personnalisation(2026, nb_aidants=1)["conseils"] == []
+    mineur = Profil(annee_naissance=2012).personnalisation(2026)
+    assert mineur["conseils"][0]["code"] == "mineur" and "pédiatre" in mineur["conseils"][0]["texte"]

@@ -42,3 +42,9 @@ def test_alertes_lecteur():
 def test_texte_hypo_aidant():
     t = texte_hypo_aidant("Sam", "07:30", 0.62)
     assert "Sam" in t and "0,62 g/L" in t and "ne lui donnez rien" in t and "190" in t
+
+def test_tres_haute_oriente_selon_les_signes_pas_selon_le_chiffre_seul():
+    t = MESSAGES["tres_haute"]["texte"]
+    assert "Contactez votre médecin aujourd'hui" not in t
+    assert "urgences" in t and "respirez mal" in t and "si vos valeurs restent élevées" in t
+    assert alertes_pour(320, [], {"insuline"})[0] == t
