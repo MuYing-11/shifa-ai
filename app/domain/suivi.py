@@ -17,9 +17,8 @@ ELEMENTS = {
 }
 
 
-def etat_suivi(dates: dict, type_diabete=None, aujourdhui=None):
+def etat_suivi(dates: dict[str, date], type_diabete: str | None, aujourdhui: date) -> list[dict]:
     """dates : {code: date}. Retourne une liste triée : à prévoir d'abord, puis à renseigner, puis à jour."""
-    aujourdhui = aujourdhui or date.today()
     lignes = []
     for code, (libelle, intervalle, rythme, pour) in ELEMENTS.items():
         if pour and pour != type_diabete:
