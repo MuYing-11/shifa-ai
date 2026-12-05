@@ -31,8 +31,12 @@ def abonnements(conn: sqlite3.Connection, patient_id: int, role: str) -> list[tu
 
 
 def patients_abonnes(conn: sqlite3.Connection) -> list[int]:
+    """Patients dont quelqu'un (patient, proche, ou un médecin lié) attend des notifications."""
     return [
-        r["patient_id"] for r in conn.execute("SELECT DISTINCT patient_id FROM abonnement_push ORDER BY patient_id")
+        r["patient_id"] for r in conn.execute(
+            "SELECT patient_id FROM abonnement_push UNION "
+            "SELECT l.patient_id FROM lien_medecin l JOIN abonnement_medecin a ON a.medecin_id = l.medecin_id "
+            "ORDER BY 1")
     ]
 
 
@@ -54,3 +58,20 @@ def noter_envoi(conn: sqlite3.Connection, patient_id: int, role: str, cle: str, 
         "INSERT OR IGNORE INTO envoi_push(patient_id, role, cle, quand) VALUES (?, ?, ?, ?)",
         (patient_id, role, cle, iso(maintenant)),
     )
+
+
+def abonner_medecin(conn: sqlite3.Connection, medecin_id: int, abonnement: dict, maintenant: datetime) -> None:
+    conn.execute(
+        "INSERT INTO abonnement_medecin(medecin_id, endpoint, donnees, cree) VALUES (?, ?, ?, ?) "
+        "ON CONFLICT(endpoint) DO UPDATE SET medecin_id = excluded.medecin_id, donnees = excluded.donnees",
+        (medecin_id, abonnement["endpoint"], json.dumps(abonnement), iso(maintenant)),
+    )
+
+
+def abonnements_medecin(conn: sqlite3.Connection, medecin_id: int) -> list[tuple[int, dict]]:
+    return [(r["id"], json.loads(r["donnees"])) for r in conn.execute(
+        "SELECT id, donnees FROM abonnement_medecin WHERE medecin_id = ?", (medecin_id,))]
+
+
+def supprimer_medecin(conn: sqlite3.Connection, abonnement_id: int) -> None:
+    conn.execute("DELETE FROM abonnement_medecin WHERE id = ?", (abonnement_id,))

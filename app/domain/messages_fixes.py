@@ -132,6 +132,15 @@ def texte_hypo_aidant(prenom: str, heure: str, g_l: float | str) -> str:
             "boire ni à manger, et appelez immédiatement le SAMU (190).")
 
 
+def texte_hypo_medecin(prenom: str, heure: str, g_l: float, tres_basse: bool) -> str:
+    """Message FIXE pour le médecin : une information, pas une consigne ; la conduite à tenir est déjà affichée au
+    patient et envoyée à son proche."""
+    valeur = f"{g_l:.2f}".replace(".", ",") + " g/L"
+    niveau = "très basse (sous 0,54 g/L)" if tres_basse else "basse (sous 0,70 g/L)"
+    return (f"{prenom} a enregistré aujourd'hui à {heure} une glycémie {niveau} : {valeur}. Le patient a reçu "
+            "la conduite à tenir (resucrage, SAMU 190 si malaise grave) et son proche, s'il en a un, a été prévenu.")
+
+
 MOTIF_HYPO_AIDANT = "conduite à tenir pour l'aidant (avis du référent médical, 2 déc. 2026) ; numéro d'urgence à confirmer"
 
 

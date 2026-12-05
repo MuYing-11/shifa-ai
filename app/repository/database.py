@@ -133,6 +133,15 @@ MIGRATIONS: list[str] = [
       PRIMARY KEY (patient_id, role, cle)
     );
     """,
+    """
+    CREATE TABLE abonnement_medecin (
+      id INTEGER PRIMARY KEY,
+      medecin_id INTEGER NOT NULL REFERENCES medecin(id) ON DELETE CASCADE,
+      endpoint TEXT NOT NULL UNIQUE,
+      donnees TEXT NOT NULL,
+      cree TEXT NOT NULL
+    );
+    """,
 ]
 
 

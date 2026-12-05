@@ -5,9 +5,10 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 
 from app.api.controle import page_rapport
 from app.deps import Conn, LimiteurDep, Maintenant
-from app.schemas.acces import CodeIn
+from app.schemas.acces import AbonnementIn, CodeIn
 from app.security.acces import Medecin, SessionDep, adresse
 from app.services import medecin as service
+from app.services import notifications
 from app.services.acces import code_valide
 from app.services.erreurs import Refuse, TropDEssais
 from app.web import gabarits
@@ -19,6 +20,13 @@ CODE_REFUSE = "Code invalide, expiré ou retiré. Demandez un nouveau code au pa
 @router.get("/api/medecin/patients")
 def patients_du_medecin(medecin_id: Medecin, conn: Conn, maintenant: Maintenant) -> dict:
     return service.tableau(conn, medecin_id, maintenant)
+
+
+@router.post("/api/medecin/abonner")
+def abonner_medecin(a: AbonnementIn, medecin_id: Medecin, conn: Conn, maintenant: Maintenant) -> dict:
+    """Notifications sur l'appareil du médecin : les valeurs basses du jour de ses patients."""
+    notifications.abonner_medecin(conn, medecin_id, a.abonnement, maintenant)
+    return {"ok": True}
 
 
 @router.post("/api/medecin/ajouter-patient")

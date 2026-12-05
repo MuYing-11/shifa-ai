@@ -14,4 +14,6 @@ def creer_ia(settings) -> IA:
         return IAIndisponible()
     from app.ia.gemini import GeminiIA
 
-    return GeminiIA(settings.gemini_api_key.get_secret_value(), settings.modele_ia)
+    secours = settings.gemini_cles_secours.get_secret_value() if settings.gemini_cles_secours else ""
+    cles = [settings.gemini_api_key.get_secret_value(), *(c.strip() for c in secours.split(",") if c.strip())]
+    return GeminiIA(cles, settings.modele_ia)

@@ -5,7 +5,7 @@ from collections.abc import Callable, Iterator
 from datetime import datetime
 from typing import Annotated
 
-from fastapi import Depends, Request
+from fastapi import BackgroundTasks, Depends, Request
 
 from app.config import Settings
 from app.ia import IA
@@ -20,6 +20,15 @@ def get_settings(request: Request) -> Settings:
 def get_conn(request: Request) -> Iterator[sqlite3.Connection]:
     with request.app.state.db.connexion() as conn:
         yield conn
+
+
+def prevenir_tout_de_suite(request: Request, conn: sqlite3.Connection, taches: BackgroundTasks, resultat: dict,
+                           patient_id: int) -> None:
+    """Après une mesure qui déclenche une alerte : le proche et le médecin sont prévenus dès la réponse envoyée,
+    sans attendre le prochain tour (60 s). La mesure est validée d'abord pour que l'envoi la voie."""
+    if resultat.get("alertes") and request.app.state.settings.notifications:
+        conn.commit()
+        taches.add_task(request.app.state.tour, patient_id)
 
 
 def get_maintenant(request: Request) -> datetime:

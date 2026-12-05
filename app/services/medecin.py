@@ -3,6 +3,8 @@ import sqlite3
 from datetime import datetime
 
 from app.domain.formats import prenom_affiche
+from app.domain.notifications import alertes_medecin
+from app.repository import mesures as depot_mesures
 from app.repository import comptes as depot
 from app.services.acces import code_valide
 from app.services.controle import dossier_controle, saisi_par_proche
@@ -32,7 +34,9 @@ def _ligne(conn: sqlite3.Connection, pid: int, maintenant: datetime) -> dict:
             "points": {"bas": bas, "malaises": len(d["malaises"]) - bas,
                        "non_confirmees": sum(x["non_confirmees"] for x in d["prises"]),
                        "questions": len(d["questions"])},
-            "saisi_par_proche": saisi_par_proche(d)}       # patient sans smartphone : le médecin doit le savoir
+            "saisi_par_proche": saisi_par_proche(d),       # patient sans smartphone : le médecin doit le savoir
+            "alertes": [a["texte"] for a in alertes_medecin(prenom_affiche(patient.prenom, ""),
+                                                            depot_mesures.lister(conn, pid), maintenant)]}
 
 
 def tableau(conn: sqlite3.Connection, medecin_id: int, maintenant: datetime) -> dict:
@@ -40,7 +44,8 @@ def tableau(conn: sqlite3.Connection, medecin_id: int, maintenant: datetime) -> 
     if medecin is None:                                      # compte supprimé alors que la session vivait encore
         raise NonAutorise("Connexion médecin requise")
     return {"medecin": {"nom": medecin["nom"], "specialite": medecin["specialite"]},
-            "patients": [_ligne(conn, pid, maintenant) for pid in depot.patients_du_medecin(conn, medecin_id, maintenant)]}
+            "patients": sorted((_ligne(conn, pid, maintenant) for pid in depot.patients_du_medecin(conn, medecin_id, maintenant)),
+                               key=lambda p: not p["alertes"])}     # une valeur basse aujourd'hui : en tête
 
 
 def ajouter_patient(conn: sqlite3.Connection, medecin_id: int, code: str, maintenant: datetime) -> int:

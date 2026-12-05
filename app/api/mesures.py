@@ -1,9 +1,9 @@
 from dataclasses import asdict
 from typing import Annotated
 
-from fastapi import APIRouter, File, Query, UploadFile
+from fastapi import APIRouter, BackgroundTasks, File, Query, Request, UploadFile
 
-from app.deps import Config, Conn, IADep, Maintenant
+from app.deps import Config, Conn, IADep, Maintenant, prevenir_tout_de_suite
 from app.schemas.mesures import MesureIn, QuestionIn
 from app.security.acces import PatientEcriture, PatientLecture
 from app.security.fichiers import lire_image
@@ -22,8 +22,11 @@ def lire_photo(pid: PatientEcriture, photo: Annotated[UploadFile, File()], conn:
 
 
 @router.post("/mesures/{pid}")
-def enregistrer(pid: PatientEcriture, m: MesureIn, conn: Conn, maintenant: Maintenant) -> dict:
-    return service.enregistrer(conn, pid, m, maintenant)
+def enregistrer(pid: PatientEcriture, m: MesureIn, conn: Conn, maintenant: Maintenant, request: Request,
+                taches: BackgroundTasks) -> dict:
+    resultat = service.enregistrer(conn, pid, m, maintenant)
+    prevenir_tout_de_suite(request, conn, taches, resultat, pid)
+    return resultat
 
 
 @router.get("/carnet/{pid}")

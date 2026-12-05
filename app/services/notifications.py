@@ -12,6 +12,7 @@ from pathlib import Path
 from app.domain.formats import prenom_affiche
 from app.domain.notifications import a_envoyer
 from app.domain.plan import Plan
+from app.repository import comptes as depot_comptes
 from app.repository import mesures as depot_mesures
 from app.repository import patients as depot_patients
 from app.repository import plans as depot_plans
@@ -97,6 +98,9 @@ def tour(conn: sqlite3.Connection, maintenant: datetime, envoyer: Envoyeur, pati
         plan = depot_plans.lire(conn, pid) or Plan()
         mesures, faites = depot_mesures.lister(conn, pid), depot_plans.prises(conn, pid)
         for role, cle, charge in a_envoyer(plan, prenom_affiche(patient.prenom), mesures, faites, maintenant):
+            if role == "medecin":
+                total += _vers_medecins(conn, pid, cle, charge, maintenant, envoyer)
+                continue
             if depot.deja_envoye(conn, pid, role, cle):
                 continue
             abonnements = depot.abonnements(conn, pid, role)
@@ -107,4 +111,25 @@ def tour(conn: sqlite3.Connection, maintenant: datetime, envoyer: Envoyeur, pati
                     depot.supprimer(conn, aid)
             depot.noter_envoi(conn, pid, role, cle, maintenant)
             total += 1
+    return total
+
+
+def abonner_medecin(conn: sqlite3.Connection, medecin_id: int, a: Abonnement, maintenant: datetime) -> None:
+    depot.abonner_medecin(conn, medecin_id, a.model_dump(), maintenant)
+
+
+def _vers_medecins(conn: sqlite3.Connection, pid: int, cle: str, charge: dict, maintenant: datetime,
+                   envoyer: Envoyeur) -> int:
+    """Chaque médecin lié (code encore actif) et abonné reçoit l'alerte une fois ; elle ouvre le rapport du patient."""
+    total = 0
+    for mid in depot_comptes.medecins_du_patient(conn, pid, maintenant):
+        role = f"medecin:{mid}"
+        abonnements = depot.abonnements_medecin(conn, mid)
+        if not abonnements or depot.deja_envoye(conn, pid, role, cle):
+            continue
+        for aid, ab in abonnements:
+            if not envoyer(ab, dict(charge, url=f"/medecin/patient/{pid}")):
+                depot.supprimer_medecin(conn, aid)
+        depot.noter_envoi(conn, pid, role, cle, maintenant)
+        total += 1
     return total

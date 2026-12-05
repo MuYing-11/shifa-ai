@@ -50,7 +50,10 @@ async function vueJour(){
   const bp=bouton('', 'b-carte', parler); bp.append(icone('micro'), el('span','', perso.parler_en_premier?'Parler à Shifa AI':'Parler'));
   const bq=bouton('', 'b-carte', demander); bq.append(icone('bulle'), el('span','','Poser une question'));
   duo.append(bp, bq);
-  const zone=[haut, centre, mal, duo];
+  // Toujours disponible : noter une mesure hors rappel, par photo du lecteur ou en tapant la valeur.
+  const noter=el('div','actions'); noter.style.cssText='margin:12px 20px 0;justify-content:center';
+  noter.append(bouton('Photographier mon lecteur','b b-plein',()=>mesurer('autre', null, [])), bouton('Taper la valeur','b b-doux',()=>taper('autre', null, [])));
+  const zone=[haut, centre, mal, duo, noter];
   if(d.encouragement){
     const b=el('div','bulle'); b.append(el('div','',d.encouragement.fr));
     const tn=el('div','tn',d.encouragement.tn); tn.dir='rtl'; tn.lang='ar'; b.append(tn); zone.push(b);
@@ -71,7 +74,7 @@ async function vueJour(){
     } else if(r.type==='mesure' && !r.fait && estAuj){
       const [m, rep] = {a_jeun:['a_jeun',null], avant_dejeuner:['avant_repas','dejeuner'], apres_dejeuner:['apres_repas','dejeuner'],
                         avant_diner:['avant_repas','diner'], apres_diner:['apres_repas','diner']}[r.colonne];
-      a.append(bouton('Photographier mon lecteur','b b-plein',()=>mesurer(m, rep, [])));
+      a.append(bouton('Photographier mon lecteur','b b-plein',()=>mesurer(m, rep, [])), bouton('Taper la valeur','b b-doux',()=>taper(m, rep, [])));
     }
     zone.push(carteRappel(r, a));
   }
@@ -156,11 +159,13 @@ async function vuePlan(){
   const s=el('div','section');
   const bo=bouton('', 'b-papier', ()=>photographierPapier('ordonnance'));
   bo.append(icone('appareil'), el('span','','Photographier mon ordonnance')); s.append(bo);
+  const bm=bouton('Ajouter un médicament à la main','b b-doux b-large',ajouterMedicament); bm.style.margin='10px 0'; s.append(bm);
   if(!ok){ s.append(el('div','panneau','Votre plan n\'est pas encore saisi. Remplissez-le avec votre médecin, votre pharmacien ou un proche, à partir de l\'ordonnance.'), await panneauProfil()); v.replaceChildren(haut, s); return; }
   for(const x of p.prises){
     const c=el('div','panneau'); c.append(el('h3','',x.medicament)); const h=el('div','heures');
     for(const t of x.heures) h.append(el('span','',t)); c.append(h);
     if(x.consigne) c.append(el('div','txt','Ordonnance : '+x.consigne+(x.verifie_par_medecin?' (vérifié par le médecin)':' (recopié, non vérifié par le médecin)')));
+    const br=bouton('Retirer','b b-petit b-doux',()=>retirerMedicament(x.code, x.medicament)); br.style.marginTop='8px'; c.append(br);
     s.append(c);
   }
   const prochains=p.controles.filter(d=>d>=(aujourdhui||'')); const c2=el('div','panneau');
@@ -259,7 +264,7 @@ async function envoyerVoix(){
     const bq=bouton('Envoyer la question au médecin','b b-doux',async()=>{ await appel('/questions-patient/'+PID, corpsJson('POST',{texte:v.question_pour_medecin, original:v.transcription, origine:'voix'})); bq.textContent='Question envoyée ✓'; bq.disabled=true; });
     a.append(bq);
   }
-  a.append(bouton('Mesurer maintenant','b b-plein',()=>{ const c=[...choisis]; fermer(); mesurer('autre', null, c); }), bouton('Terminé','b b-doux',fermer));
+  a.append(bouton('Mesurer maintenant','b b-plein',()=>{ const c=[...choisis]; fermer(); mesurer('autre', null, c); }), bouton('Taper la valeur','b b-doux',()=>{ const c=[...choisis]; taper('autre', null, c); }), bouton('Terminé','b b-doux',fermer));
   blocs.push(a); feuille(...blocs);
 }
 

@@ -54,6 +54,18 @@ def lier_medecin(
     )
 
 
+def medecins_du_patient(conn: sqlite3.Connection, patient_id: int, maintenant: datetime) -> list[int]:
+    """Les médecins à qui le patient a donné un code encore actif (le même filtre que patients_du_medecin)."""
+    return [
+        r["medecin_id"]
+        for r in conn.execute(
+            "SELECT l.medecin_id FROM lien_medecin l JOIN code_acces c ON c.id = l.code_id "
+            "WHERE l.patient_id = ? AND c.actif = 1 AND (c.expire IS NULL OR c.expire >= ?) ORDER BY l.medecin_id",
+            (patient_id, iso(maintenant)),
+        )
+    ]
+
+
 def patients_du_medecin(conn: sqlite3.Connection, medecin_id: int, maintenant: datetime) -> list[int]:
     """Seulement les liens dont le code est encore actif et non expiré : le patient garde la main."""
     return [

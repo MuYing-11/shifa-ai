@@ -2,9 +2,9 @@
 X-Code-Proche). Tout ce qu'il saisit est marqué « proche » et apparaît comme tel dans le rapport du médecin."""
 from typing import Annotated
 
-from fastapi import APIRouter, File, UploadFile
+from fastapi import APIRouter, BackgroundTasks, File, Request, UploadFile
 
-from app.deps import Config, Conn, IADep, Maintenant
+from app.deps import Config, Conn, IADep, Maintenant, prevenir_tout_de_suite
 from app.schemas.mesures import MesureIn
 from app.schemas.papier import FeuilleIn, QuestionPatientIn
 from app.schemas.plan import PlanIn, ReponsesIn
@@ -23,8 +23,11 @@ def lire_photo(proche: Proche, photo: Photo, conn: Conn, ia: IADep, maintenant: 
 
 
 @router.post("/mesures")
-def enregistrer_mesure(proche: Proche, m: MesureIn, conn: Conn, maintenant: Maintenant) -> dict:
-    return mesures.enregistrer(conn, proche.patient_id, m, maintenant, saisi_par="proche")
+def enregistrer_mesure(proche: Proche, m: MesureIn, conn: Conn, maintenant: Maintenant, request: Request,
+                       taches: BackgroundTasks) -> dict:
+    resultat = mesures.enregistrer(conn, proche.patient_id, m, maintenant, saisi_par="proche")
+    prevenir_tout_de_suite(request, conn, taches, resultat, proche.patient_id)
+    return resultat
 
 
 @router.post("/papier/feuille")

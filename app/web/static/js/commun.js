@@ -1,7 +1,13 @@
 const NS='http://www.w3.org/2000/svg';
 function el(tag, cls, texte){const e=document.createElement(tag); if(cls) e.className=cls; if(texte!==undefined&&texte!==null) e.textContent=texte; return e;}
 function sv(tag, a){const e=document.createElementNS(NS, tag); for(const k in (a||{})) e.setAttribute(k, a[k]); return e;}
-function bouton(texte, cls, f){const b=el('button', cls, texte); b.type='button'; b.onclick=f; return b;}
+// Bouton : il s'enfonce au toucher (CSS) ; si l'action prend du temps (appel au serveur, à l'IA), une roue tourne
+// et un second toucher est ignoré jusqu'à la fin. « disabled » n'est pas touché : l'action peut le poser elle-même.
+function bouton(texte, cls, f){const b=el('button', cls, texte); b.type='button';
+  b.onclick=async(e)=>{ if(b.classList.contains('charge')) return; const r=f&&f(e);
+    if(r && typeof r.then==='function'){ b.classList.add('charge'); b.setAttribute('aria-busy','true');
+      try{ await r; } finally{ b.classList.remove('charge'); b.removeAttribute('aria-busy'); } } };
+  return b;}
 let ENTETES={};   // espace du proche : {'X-Code-Proche': code}, ajouté à chaque appel
 async function appel(url, opts){opts={...(opts||{})}; opts.headers={...(opts.headers||{}), ...ENTETES};
   const r=await fetch(url, opts); let j=null; try{j=await r.json();}catch(e){} return [r.ok, j, r.status];}

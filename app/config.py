@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr | None = Field(
         None, validation_alias=AliasChoices("SHIFA_GEMINI_API_KEY", "GEMINI_API_KEY")
     )
+    # Clés de secours, séparées par des virgules : utilisées dans l'ordre quand le quota de la clé en cours est épuisé.
+    gemini_cles_secours: SecretStr | None = None
     modele_ia: str = "gemini-2.5-flash"
 
     vapid_contact: str = "mailto:equipe@exemple.invalid"

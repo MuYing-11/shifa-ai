@@ -28,19 +28,34 @@ ECHEC_PHOTO = "Lecture impossible, reprenez la photo."
 
 
 class GeminiIA:
-    def __init__(self, cle: str, modele: str):
-        self._client = genai.Client(api_key=cle)
+    def __init__(self, cle: str | list[str], modele: str):
+        cles = [cle] if isinstance(cle, str) else list(cle)
+        self._clients = [genai.Client(api_key=c) for c in cles]
+        self._courant = 0                       # la clé qui a répondu en dernier ; on ne revient pas en arrière
         self.modele = modele
+
+    @property
+    def _client(self) -> genai.Client:
+        return self._clients[self._courant]
 
     def modeles(self) -> list[str]:
         """Modèles accessibles avec la clé (pour choisir SHIFA_MODELE_IA)."""
         return [m.name for m in self._client.models.list()]
 
     def _json(self, contenu: list, schema: type[T]) -> T:
-        rep = self._client.models.generate_content(
-            model=self.modele, contents=contenu,
-            config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=schema))
-        return schema.model_validate_json(rep.text)
+        config = types.GenerateContentConfig(response_mime_type="application/json", response_schema=schema)
+        for _ in self._clients:
+            try:
+                rep = self._client.models.generate_content(model=self.modele, contents=contenu, config=config)
+                return schema.model_validate_json(rep.text)
+            except Exception as e:
+                # Quota épuisé (429) ou clé refusée (401, 403) : on passe à la clé de secours suivante, s'il en reste.
+                if getattr(e, "code", None) not in (401, 403, 429) or self._courant + 1 >= len(self._clients):
+                    raise
+                self._courant += 1
+                journal.warning("Clé Gemini n°%d indisponible (%s) : passage à la clé n°%d", self._courant,
+                                getattr(e, "code", "?"), self._courant + 1)
+        raise RuntimeError("Aucune clé Gemini disponible")
 
     def _media(self, octets: bytes, mime: str) -> types.Part:
         return types.Part.from_bytes(data=octets, mime_type=mime)

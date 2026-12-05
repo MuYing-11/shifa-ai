@@ -7,11 +7,16 @@ async function charger(){
   document.getElementById('qui').textContent=d.medecin.nom; document.getElementById('titre').textContent='Bonjour, '+d.medecin.nom;
   const a_voir=d.patients.filter(p=>p.points.bas||p.points.malaises||p.points.non_confirmees||p.points.questions).length;
   document.getElementById('resume').textContent=d.patients.length+' patient(s) suivi(s)'+(d.patients.length?(' ; '+a_voir+' avec des points à vérifier.'):'. Ajoutez votre premier patient avec son code.');
+  const n=document.getElementById('notifs');
+  // Appareil qui accepte déjà les notifications (autre espace ouvert ici) : on l'inscrit aussi pour le médecin.
+  if(n && !n.dataset.vu){ n.dataset.vu='1'; etatNotifications().then(e=>{ if(e==='actif') activerNotifications('/api/medecin/abonner', {}); }); }
+  if(n && !n.childElementCount) n.append(carteInstallation('Recevez une notification sur cet appareil quand un de vos patients enregistre une glycémie basse.', '/api/medecin/abonner', {}));
   const g=document.getElementById('grille'); g.replaceChildren();
   for(const p of d.patients){
     const c=el('a','fiche-patient'); c.href='/medecin/patient/'+p.id;
     const t=el('div'); t.append(el('h3','',p.prenom), el('div','meta',[p.age?p.age+' ans':null, p.type, p.controle?'contrôle le '+dateFr(p.controle,{day:'numeric',month:'long'}):'pas de contrôle prévu'].filter(Boolean).join(', ')));
     c.append(t, mini(p.cycle.remplies, p.cycle.attendues));
+    for(const texte of (p.alertes||[])){ const x=el('div','alerte forte'); x.style.gridColumn='1 / -1'; x.append(el('p','',texte)); c.append(x); }
     const pa=el('div','pastilles');
     if(p.points.bas) pa.append(el('span','p-bas', p.points.bas+' valeur(s) basse(s)'));
     if(p.points.malaises) pa.append(el('span','p-bas', p.points.malaises+' malaise(s)'));

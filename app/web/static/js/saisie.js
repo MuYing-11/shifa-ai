@@ -4,11 +4,14 @@ let attente=null;
 function selon(patient, proche){ return API.qui==='proche' ? proche : patient; }
 function feuille(...enfants){
   const f=document.getElementById('feuille'); f.replaceChildren(el('div','poignee'), ...enfants);
+  f.classList.remove('apparait'); void f.offsetWidth; f.classList.add('apparait');   // la réponse arrive en fondu
   document.getElementById('voile').hidden=false;
 }
 function fermer(){ document.getElementById('voile').hidden=true; attente=null; }
 document.getElementById('voile').onclick=(e)=>{ if(e.target.id==='voile') fermer(); };
 function mesurer(moment, repas, contexte){ attente={moment,repas,contexte}; document.getElementById('photo').click(); }
+// Sans photo : le patient ou le proche tape la valeur lue sur le lecteur (mêmes règles et mêmes alertes ensuite).
+function taper(moment, repas, contexte){ attente={moment,repas,contexte}; saisie('g/L', 'Tapez la valeur affichée par le lecteur :'); }
 function maintenantLocal(){ const d=new Date(); return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,16); }
 // L'heure de la mesure : celle de l'écran du lecteur quand elle est sûre. Le proche peut la corriger
 // (il saisit souvent après coup) ; le patient garde l'écran simple.
@@ -139,4 +142,40 @@ function confirmerOrdonnance(r){
     feuille(el('h3','', nouvelles.length+' médicament(s) ajouté(s) '+selon('à votre plan','à son plan')), el('div','txt',r2.avertissement), bouton(APRES.plan[0],'b b-plein b-large',()=>{fermer(); APRES.plan[1]();}));
   }));
   feuille(...blocs);
+}
+
+// --- Saisie à la main d'un médicament du plan : on recopie l'ordonnance, Shifa AI ne calcule et ne propose aucune dose ---
+function codeMedicament(nom, pris){
+  const base=(nom.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'')||'medicament').slice(0,24);
+  let code=base, n=2; while(pris.has(code)) code=base+'_'+(n++); return code;
+}
+function ajouterMedicament(){
+  const nom=el('input','champ'); nom.maxLength=60; nom.placeholder='Ex. : Metformine 850 mg'; nom.setAttribute('aria-label','Nom du médicament');
+  const cons=el('textarea','champ'); cons.maxLength=200; cons.rows=2; cons.placeholder='Ex. : 1 comprimé au repas'; cons.setAttribute('aria-label','Ce qui est écrit sur l\'ordonnance');
+  const heures=new Set(), ch=el('div','choix'), err=el('div','erreur');
+  for(const [lib,h] of HEURES_TYPES){ const b=bouton(lib+' '+h,'puce',()=>{ heures.has(h)?heures.delete(h):heures.add(h); b.setAttribute('aria-pressed',String(heures.has(h))); }); b.setAttribute('aria-pressed','false'); ch.append(b); }
+  const autre=el('input','champ'); autre.type='time'; autre.setAttribute('aria-label','Autre heure'); autre.style.marginTop='8px';
+  feuille(el('h3','','Ajouter un médicament'),
+    el('div','txt','Recopiez exactement ce que le médecin a écrit sur l\'ordonnance. Shifa AI ne calcule et ne change aucune dose.'),
+    el('div','txt','Nom du médicament'), nom,
+    el('div','txt','Dose et consigne, comme sur l\'ordonnance'), cons,
+    el('div','txt','À quelle heure ?'), ch, el('div','txt','Ou une autre heure :'), autre, err,
+    bouton(selon('Enregistrer dans mon plan','Enregistrer dans son plan'),'b b-plein b-large', async()=>{
+      const n=nom.value.trim(), hs=[...heures]; if(autre.value) hs.push(autre.value);
+      if(!n){ err.textContent='Écrivez le nom du médicament.'; return nom.focus(); }
+      if(!hs.length){ err.textContent='Choisissez au moins une heure.'; return; }
+      const [okp, ancien]=await appel(API.plan); const plan=okp?ancien:{prises:[], controles:[]};
+      plan.prises=[...plan.prises, {code:codeMedicament(n, new Set(plan.prises.map(x=>x.code))), medicament:n, heures:[...new Set(hs)].sort(), consigne:cons.value.trim(), verifie_par_medecin:false}];
+      const [ok, r]=await appel(API.plan, corpsJson('PUT', plan));
+      if(!ok){ err.textContent='Le plan n\'a pas été enregistré. Vérifiez les champs.'; return; }
+      feuille(el('h3','','Médicament ajouté'), el('div','txt',(r&&r.avertissement)||''), bouton(APRES.plan[0],'b b-plein b-large',()=>{fermer(); APRES.plan[1]();}));
+    }), bouton('Annuler','b b-doux b-large',fermer));
+  document.getElementById('feuille').lastChild.style.marginTop='8px'; nom.focus();
+}
+async function retirerMedicament(code, nom){
+  feuille(el('h3','','Retirer '+nom+' ?'), el('div','txt','Les rappels de ce médicament s\'arrêteront. Ne retirez un médicament que si votre médecin l\'a arrêté.'),
+    bouton('Retirer','b b-plein b-large', async()=>{ const [ok, plan]=await appel(API.plan); if(!ok) return fermer();
+      plan.prises=plan.prises.filter(x=>x.code!==code); await appel(API.plan, corpsJson('PUT', plan)); fermer(); APRES.plan[1](); }),
+    bouton('Annuler','b b-doux b-large',fermer));
+  document.getElementById('feuille').lastChild.style.marginTop='8px';
 }

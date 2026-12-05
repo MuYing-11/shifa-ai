@@ -145,6 +145,16 @@ def _code(nom: str, pris: set[str]) -> str:
     return code
 
 
+_PLAGES = {"matin": (4, 11), "midi": (11, 15), "soir": (15, 24), "coucher": (21, 28)}
+
+
+def _dans_moment(heure: str, moment: str) -> bool:
+    """Vrai si l'heure « HH:MM » tombe dans la plage du moment (coucher déborde après minuit)."""
+    h = int(heure[:2])
+    debut, fin = _PLAGES.get(moment, (0, 0))
+    return debut <= h < fin or debut <= h + 24 < fin
+
+
 def interpreter_ordonnance(o: OrdonnanceLue, plan: Plan | None, aujourdhui: date) -> dict:
     """Propose des prises pour « le plan de mon médecin ». Le patient confirme ; la consigne reste telle qu'écrite."""
     if not o.lisible:
@@ -153,7 +163,12 @@ def interpreter_ordonnance(o: OrdonnanceLue, plan: Plan | None, aujourdhui: date
     defaut = {"matin": "08:00", "midi": plan.dejeuner, "soir": plan.diner, "coucher": "22:00"}
     pris, prises = {p.code for p in plan.prises}, []
     for m in o.medicaments:
-        heures = sorted({h for h in (_heure(x) for x in m.heures_ecrites) if h} | {defaut[x] for x in m.moments})
+        ecrites = {h for h in (_heure(x) for x in m.heures_ecrites) if h}
+        # Une heure écrite par le médecin remplace l'heure par défaut du moment qu'elle couvre (soir + « 21h » = 21:00 seul).
+        # « le soir au coucher » est une seule prise : le coucher, plus précis, l'emporte sur le soir.
+        moments = [x for x in m.moments if not (x == "soir" and "coucher" in m.moments)]
+        sans_heure = [x for x in moments if not any(_dans_moment(h, x) for h in ecrites)]
+        heures = sorted(ecrites | {defaut[x] for x in sans_heure})
         classe = classer(m.nom_ecrit)
         a_verifier = []
         if classe is None:

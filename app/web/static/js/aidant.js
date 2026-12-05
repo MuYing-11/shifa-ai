@@ -31,11 +31,12 @@ function choisirMoment(colonne){
   let choix=MOMENTS.find(x=>x[0]===colonne)||null, mal=false;
   const go=bouton('Photographier son lecteur','b b-plein b-large',()=>{ if(!choix) return; const ctx=mal?['tremblements_sueurs']:[]; fermer(); mesurer(choix[2], choix[3], ctx); });
   go.disabled=!choix;
+  const tp=bouton('Taper la valeur','b b-doux b-large',()=>{ if(!choix) return; taper(choix[2], choix[3], mal?['tremblements_sueurs']:[]); }); tp.style.marginTop='8px'; tp.disabled=!choix;
   const ch=el('div','puces-moment');
-  for(const x of MOMENTS){ const b=bouton(x[1],'puce',()=>{ choix=x; for(const bb of ch.children) bb.setAttribute('aria-pressed','false'); b.setAttribute('aria-pressed','true'); go.disabled=false; });
+  for(const x of MOMENTS){ const b=bouton(x[1],'puce',()=>{ choix=x; for(const bb of ch.children) bb.setAttribute('aria-pressed','false'); b.setAttribute('aria-pressed','true'); go.disabled=false; tp.disabled=false; });
     b.setAttribute('aria-pressed', String(choix===x)); ch.append(b); }
   const bm=bouton(PRENOM+' ne se sentait pas bien','puce puce-mal',()=>{ mal=!mal; bm.setAttribute('aria-pressed', String(mal)); }); bm.setAttribute('aria-pressed','false');
-  feuille(el('h3','','Quelle mesure ?'), el('div','txt centre-txt','Choisissez le moment, puis photographiez l\'écran du lecteur.'), ch, bm, go);
+  feuille(el('h3','','Quelle mesure ?'), el('div','txt centre-txt','Choisissez le moment, puis photographiez l\'écran du lecteur.'), ch, bm, go, tp);
 }
 function questionMedecin(){
   const t=el('textarea','champ'); t.setAttribute('aria-label','Question'); t.maxLength=300; t.placeholder='Ex. : faut-il changer l\'heure du comprimé du soir ?';
@@ -75,6 +76,7 @@ async function voir(){
   for(const [ic, lib, f] of [['mesure','Son lecteur de glycémie',()=>choisirMoment(null)],
                              ['carnet','La feuille du médecin',()=>photographierPapier('feuille')],
                              ['plan','Son ordonnance',()=>photographierPapier('ordonnance')],
+                             ['plan','Ajouter un médicament à la main',ajouterMedicament],
                              ['bulle','Une question au médecin',questionMedecin]]){
     const b=bouton('', 'b-carte', f); b.append(icone(ic), el('span','',lib)); g4.append(b);
   }

@@ -64,6 +64,14 @@ h2.titre{font-size:23px;font-weight:800;margin:26px 20px 10px}
 .b-plein{background:var(--degrade);color:var(--blanc)}
 .b-doux{background:var(--blanc);color:var(--vert-fonce)}
 .b-large{width:100%}
+.b{transition:transform .12s ease,filter .12s ease}
+.b:active{transform:scale(.96);filter:brightness(.92)}
+.b.charge{pointer-events:none;opacity:.9}
+.b.charge::after{content:"";display:inline-block;width:18px;height:18px;margin-inline-start:10px;vertical-align:-3px;
+  border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:tourne .8s linear infinite}
+@keyframes tourne{to{transform:rotate(360deg)}}
+.feuille.apparait>*:not(.poignee){animation:fondu .25s ease}
+@keyframes fondu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .questions{margin:0 20px}
 .q{background:var(--blanc);border-radius:22px;padding:14px 16px;margin-bottom:10px}
 .choix{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
@@ -109,7 +117,7 @@ animation:monte .22s ease-out}
 .feuille .b-doux{background:var(--vert-doux)}
 .feuille h3{margin:0 0 8px;font-size:22px;font-weight:800;text-align:center}
 @keyframes monte{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.feuille{animation:none}}
+@media (prefers-reduced-motion:reduce){.feuille{animation:none}.feuille.apparait>*{animation:none}.b:active{transform:none}.b.charge::after{animation-duration:2.4s}}
 body.grand{font-size:21px}.grand .b{min-height:64px;font-size:21px}.grand .anneau{width:290px;height:290px}
 .grand .duo{grid-template-columns:1fr}.grand .b-carte{flex-direction:row;gap:12px;min-height:72px;font-size:22px}
 body.standard{font-size:18px}.standard .anneau{width:236px;height:236px}
@@ -163,3 +171,4 @@ color:var(--vert-fonce);font-weight:700;font-size:16px;box-shadow:0 1px 0 rgba(2
 [dir=rtl] .bulle{border-radius:24px 24px 6px 24px}
 [dir=rtl] .code,[dir=rtl] input[type=tel],[dir=rtl] input[type=password],[dir=rtl] input[type=number]{direction:ltr;text-align:right}
 body:has(.onglets) .b-langue{top:64px}
+.b-petit{min-height:44px;padding:6px 18px;border-radius:22px;font-weight:700;font-size:16px}

@@ -54,7 +54,7 @@ const AR={
 'Quelle mesure ?':'أي قياس؟',"Choisissez le moment, puis photographiez l'écran du lecteur.":'اختر الوقت، ثم صوّر شاشة جهاز القياس.',
 'Photographier mon lecteur':'تصوير جهاز القياس','Photographier son lecteur':'تصوير جهاز قياسه','Son lecteur de glycémie':'جهاز قياس السكر الخاص به',
 'Je lis votre lecteur…':'أقرأ جهازك…','Je lis son lecteur…':'أقرأ جهازه…','Le lecteur affiche':'الجهاز يُظهر',"C'est juste":'صحيح','Valeur':'القيمة',
-"Je n'arrive pas à lire l'écran. Tapez la valeur affichée :":'لا أستطيع قراءة الشاشة. اكتب القيمة الظاهرة:','Tapez la valeur affichée par le lecteur :':'اكتب القيمة التي يُظهرها الجهاز:',
+'Taper la valeur':'كتابة القيمة','Ajouter un médicament à la main':'إضافة دواء يدويا','Ajouter un médicament':'إضافة دواء','Nom du médicament':'اسم الدواء',"Dose et consigne, comme sur l'ordonnance":'الجرعة والتعليمات كما في الوصفة','À quelle heure ?':'في أي ساعة؟','Ou une autre heure :':'أو ساعة أخرى:',"Recopiez exactement ce que le médecin a écrit sur l'ordonnance. Shifa AI ne calcule et ne change aucune dose.":'انقل بالضبط ما كتبه الطبيب في الوصفة. Shifa AI لا يحسب ولا يغيّر أي جرعة.','Médicament ajouté':'تمّت إضافة الدواء','Retirer':'حذف','Annuler':'إلغاء',"Je n'arrive pas à lire l'écran. Tapez la valeur affichée :":'لا أستطيع قراءة الشاشة. اكتب القيمة الظاهرة:','Tapez la valeur affichée par le lecteur :':'اكتب القيمة التي يُظهرها الجهاز:',
 "Je n'arrive pas à lire cette photo.":'لا أستطيع قراءة هذه الصورة.','Mesure enregistrée':'تمّ حفظ القياس',
 "La valeur n'a pas été enregistrée. Vérifiez-la et recommencez.":'لم تُحفظ القيمة. تحقق منها وأعد المحاولة.',
 'Date et heure de la mesure':'تاريخ وساعة القياس',"Date et heure de la mesure (corrigez si ce n'était pas maintenant) :":'تاريخ وساعة القياس (صحّح إن لم يكن الآن):',

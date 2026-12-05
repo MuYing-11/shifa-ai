@@ -136,6 +136,24 @@ def test_ordonnance_heures_ecrites_et_moments_par_defaut():
     assert c["heures"] == ["08:00"]                                   # même heure écrite et déduite : une seule fois
 
 
+def test_ordonnance_heure_ecrite_remplace_le_moment_quelle_couvre():
+    o = OrdonnanceLue(lisible=True, medicaments=[
+        MedicamentLu(nom_ecrit="Insuline lente", moments=["soir"], heures_ecrites=["21h"], lisible=True),
+        MedicamentLu(nom_ecrit="Metformine", moments=["matin", "soir"], heures_ecrites=["7h"], lisible=True),
+        MedicamentLu(nom_ecrit="Lantus", moments=["coucher"], heures_ecrites=["23h30"], lisible=True),
+    ])
+    a, b, c = interpreter_ordonnance(o, None, AUJ)["prises"]
+    assert a["heures"] == ["21:00"]                     # pas de rappel en plus à l'heure du dîner
+    assert b["heures"] == ["07:00", "20:00"]            # le soir, sans heure écrite, garde l'heure par défaut
+    assert c["heures"] == ["23:30"]
+    o = OrdonnanceLue(lisible=True, medicaments=[
+        MedicamentLu(nom_ecrit="Lantus", moments=["soir"], heures_ecrites=["22h"], lisible=True),
+        MedicamentLu(nom_ecrit="Tahor 20 mg", moments=["soir", "coucher"], lisible=True),
+    ])
+    d, e = interpreter_ordonnance(o, None, AUJ)["prises"]
+    assert d["heures"] == ["22:00"] and e["heures"] == ["22:00"]      # une seule prise chacun
+
+
 def test_ordonnance_codes_uniques_et_longueurs_limitees():
     o = OrdonnanceLue(lisible=True, medicaments=[
         MedicamentLu(nom_ecrit="Lantus", moments=["soir"], lisible=True),
@@ -154,3 +172,25 @@ def test_ordonnance_sans_controle_ni_medicament():
 
 def test_heures_par_colonne_sans_plan():
     assert heures_par_colonne(None)["avant_diner"] == "19:30"
+
+
+def test_gemini_bascule_sur_la_cle_de_secours_quand_le_quota_est_epuise():
+    from types import SimpleNamespace
+
+    from app.ia.gemini import GeminiIA
+
+    class Quota(Exception):
+        code = 429
+
+    def client(reponse):
+        def generate_content(**_):
+            if reponse is None:
+                raise Quota
+            return SimpleNamespace(text=reponse)
+        return SimpleNamespace(models=SimpleNamespace(generate_content=generate_content))
+
+    ia = GeminiIA(["a", "b", "c"], "modele")
+    ia._clients = [client(None), client('{"lisible": true, "medicaments": []}'), client(None)]
+    assert ia.lire_ordonnance(b"x", "image/jpeg").lisible and ia._courant == 1     # la 2e clé a répondu, on y reste
+    ia._clients[1] = client(None)
+    assert not ia.lire_ordonnance(b"x", "image/jpeg").lisible                      # toutes épuisées : réponse sûre
